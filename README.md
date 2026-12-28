@@ -109,7 +109,7 @@ drift detection**, refreshed every few seconds.
 
 > **Interactive demo** | Click the animated preview to watch the governance playground and drift detection walkthrough.
 
-[![Animated preview of the governance playground and inventory drift](docs/videos/previews/governance-playground.gif)](docs/videos/governance-playground.mp4)
+[![Animated preview of the governance playground and inventory drift](docs/videos/previews/governance-playground.gif)](https://github.com/justrunme/ai-infra-control-plane/releases/download/v2.4.0/governance-playground.mp4)
 
 Submit an AI platform request through the live governance pipeline without leaving the browser:
 
@@ -139,15 +139,15 @@ The Execution Plane runs workloads. The Control Plane evaluates policy and the r
 
 ### Governance Decision Flow
 
-[![Animated preview of the AI governance decision flow](docs/videos/previews/governance-pipeline.gif)](docs/videos/governance-pipeline.mp4)
+[![Animated preview of the AI governance decision flow](docs/videos/previews/governance-pipeline.gif)](https://github.com/justrunme/ai-infra-control-plane/releases/download/v2.4.0/governance-pipeline.mp4)
 
 ### AI Infrastructure Digital Twin
 
-[![Animated preview of the AI infrastructure digital twin](docs/videos/previews/digital-twin.gif)](docs/videos/digital-twin.mp4)
+[![Animated preview of the AI infrastructure digital twin](docs/videos/previews/digital-twin.gif)](https://github.com/justrunme/ai-infra-control-plane/releases/download/v2.4.0/digital-twin.mp4)
 
 ### Forecast-driven Scaling
 
-[![Animated preview of forecast-driven scaling](docs/videos/previews/forecast-driven-scaling.gif)](docs/videos/forecast-driven-scaling.mp4)
+[![Animated preview of forecast-driven scaling](docs/videos/previews/forecast-driven-scaling.gif)](https://github.com/justrunme/ai-infra-control-plane/releases/download/v2.4.0/forecast-driven-scaling.mp4)
 
 ## Architecture (short)
 
