@@ -85,7 +85,7 @@ flowchart TB
 
 > **Video walkthrough** | Click the animated preview to watch the full 10-second governance decision flow.
 
-[![Animated preview of the AI governance decision flow](videos/previews/governance-pipeline.gif)](videos/governance-pipeline.mp4)
+[![Animated preview of the AI governance decision flow](videos/previews/governance-pipeline.gif)](https://github.com/justrunme/ai-infra-control-plane/releases/download/v2.4.0/governance-pipeline.mp4)
 
 The strongest part of the project is the AI governance layer:
 

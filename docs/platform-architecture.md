@@ -99,7 +99,7 @@ OpenTelemetry GenAI telemetry is included as a prototype for model name, token u
 
 > **Video walkthrough** | Click the animated preview to watch the full 10-second forecast-driven scaling walkthrough.
 
-[![Animated preview of forecast-driven scaling](videos/previews/forecast-driven-scaling.gif)](videos/forecast-driven-scaling.mp4)
+[![Animated preview of forecast-driven scaling](videos/previews/forecast-driven-scaling.gif)](https://github.com/justrunme/ai-infra-control-plane/releases/download/v2.4.0/forecast-driven-scaling.mp4)
 
 Forecasting is intentionally isolated from production deployment paths:
 
@@ -113,7 +113,7 @@ This separation keeps the production chart understandable while showing where pr
 
 > **Video walkthrough** | Click the animated preview to watch the full 10-second digital twin walkthrough.
 
-[![Animated preview of the AI infrastructure digital twin](videos/previews/digital-twin.gif)](videos/digital-twin.mp4)
+[![Animated preview of the AI infrastructure digital twin](videos/previews/digital-twin.gif)](https://github.com/justrunme/ai-infra-control-plane/releases/download/v2.4.0/digital-twin.mp4)
 
 The digital twin represents a live topology model for private AI platform components, their dependencies, health, telemetry, and operational signals. It provides the context needed to evaluate capacity planning scenarios before applying a change to the real AI cluster.
 
