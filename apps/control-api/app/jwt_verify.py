@@ -51,6 +51,7 @@ def verify_bearer_token(token: str) -> dict[str, Any]:
     signing_key = client.get_signing_key_from_jwt(token)
     decode_kwargs: dict[str, Any] = {
         "algorithms": ["RS256", "RS384", "RS512", "ES256", "ES384", "ES512"],
+        "options": {"require": ["exp"]},
     }
     audience = os.getenv("OIDC_JWT_AUDIENCE", "").strip()
     issuer = os.getenv("OIDC_JWT_ISSUER", "").strip()

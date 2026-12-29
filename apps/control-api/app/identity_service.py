@@ -40,8 +40,16 @@ class AuthorizationError(Exception):
     """Authenticated principal lacks required role."""
 
 
+def _get_authorization_header(headers: dict[str, str]) -> str:
+    """Return the Authorization header value with case-insensitive lookup."""
+    for key, value in headers.items():
+        if key.lower() == "authorization":
+            return value or ""
+    return ""
+
+
 def extract_bearer_claims(headers: dict[str, str]) -> dict[str, Any]:
-    authorization = headers.get("authorization", "")
+    authorization = _get_authorization_header(headers)
     if not authorization.lower().startswith("bearer "):
         return {}
     token = authorization[7:].strip()
@@ -57,7 +65,7 @@ def extract_bearer_claims(headers: dict[str, str]) -> dict[str, Any]:
 
 def require_bearer_claims(headers: dict[str, str]) -> dict[str, Any]:
     """Fail closed: require a valid Bearer JWT when OIDC verify is enabled."""
-    authorization = headers.get("authorization", "")
+    authorization = _get_authorization_header(headers)
     if not authorization.lower().startswith("bearer "):
         raise AuthenticationError("missing bearer token")
     token = authorization[7:].strip()
