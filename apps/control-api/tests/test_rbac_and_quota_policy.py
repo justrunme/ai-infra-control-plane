@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import time
+
 import jwt
 import pytest
 from fastapi.testclient import TestClient
@@ -36,7 +38,13 @@ def test_tenant_jwt_only_ignores_header(monkeypatch) -> None:
     clear_settings_cache()
 
     token = jwt.encode(
-        {"sub": "alice", "tenant": "acme", "team": "finance", "groups": []},
+        {
+            "sub": "alice",
+            "tenant": "acme",
+            "team": "finance",
+            "groups": [],
+            "exp": int(time.time()) + 3600,
+        },
         key="secret",
         algorithm="HS256",
     )
