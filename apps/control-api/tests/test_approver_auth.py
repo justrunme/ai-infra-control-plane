@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import time
+
 import jwt
 import pytest
 from cryptography.hazmat.primitives import serialization
@@ -110,6 +112,7 @@ def test_approve_rejects_valid_token_without_approver_role(monkeypatch) -> None:
             "sub": "user-1",
             "preferred_username": "alice",
             "groups": ["employees"],
+            "exp": int(time.time()) + 3600,
         },
         private_pem,
         algorithm="RS256",
@@ -132,6 +135,7 @@ def test_approve_uses_jwt_subject_not_body_reviewer(monkeypatch) -> None:
             "sub": "approver-42",
             "preferred_username": "secops-bot",
             "groups": ["ai-approvers"],
+            "exp": int(time.time()) + 3600,
         },
         private_pem,
         algorithm="RS256",
