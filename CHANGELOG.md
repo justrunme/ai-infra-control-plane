@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Approved requests can be retried when OIDC verification is on: the approval is now compared with the request after server-side cost and permission signals are applied, the same way the decision was stored
+
 ## [2.5.0] - 2026-10-10
 
 ### Added

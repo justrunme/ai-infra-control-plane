@@ -136,3 +136,37 @@ def test_environment_mismatch_rejected() -> None:
     )
     assert reused.status_code == 200
     assert "durable approval grants allow" not in reused.json().get("reasons", [])
+
+
+def test_approval_matches_when_server_derives_signals(monkeypatch) -> None:
+    """Production mode rewrites cost and write_permission before the decision is stored.
+
+    The retry carries the client's original body, so it must go through the same
+    enrichment before the digests are compared.
+    """
+    from app import governance_inputs
+    from app.quota_state_service import QuotaStateSnapshot
+
+    monkeypatch.setattr(
+        governance_inputs, "allow_client_governance_signals", lambda headers=None: False
+    )
+    monkeypatch.setattr(
+        governance_inputs,
+        "read_quota_state",
+        lambda team: QuotaStateSnapshot(team=team, source="redis"),
+    )
+    payload = _approval_required_payload(tool_access=False, write_permission=False)
+    approval_id = _approve(payload)
+    headers = {"x-ai-approval-id": approval_id}
+
+    other = client.post(
+        "/governance/evaluate", headers=headers, json={**payload, "model": "qwen2.5-7b"}
+    )
+    assert "durable approval grants allow" not in other.json()["reasons"]
+
+    retry = client.post("/governance/evaluate", headers=headers, json=payload)
+    assert retry.json()["final_verdict"] == "allow"
+    assert "durable approval grants allow" in retry.json()["reasons"]
+
+    replay = client.post("/governance/evaluate", headers=headers, json=payload)
+    assert replay.json()["final_verdict"] == "approval_required"

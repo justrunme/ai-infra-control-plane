@@ -96,14 +96,19 @@ def governance_evaluate(
             from app.policy_bundle import get_policy_bundle
 
             bundle = get_policy_bundle()
+            # Decisions are stored with server-derived signals, so an approval
+            # can only be matched against a request enriched the same way.
+            enriched, quota_snapshot, signals = enrich_governance_request(
+                merged, headers=header_map
+            )
             if prior_approval and approval_grants_allow(
                 prior_approval,
-                merged,
+                enriched,
                 policy_digest=bundle.content_digest,
             ):
                 result = GovernanceEvaluateResponse(
                     final_verdict="allow",
-                    policy_pack=merged.policy_pack or "default",
+                    policy_pack=enriched.policy_pack or "default",
                     reasons=["durable approval grants allow"],
                     flow=["request", "durable_approval", "final_verdict"],
                     stages={},
@@ -112,11 +117,11 @@ def governance_evaluate(
                     policy_digest=bundle.content_digest,
                 )
                 result = persist_evaluation(
-                    result=result, request=merged, request_id=request_id
+                    result=result, request=enriched, request_id=request_id
                 )
                 AUDIT_STORE.record_governance_evaluate(
                     identity=identity,
-                    request=merged,
+                    request=enriched,
                     response=result,
                     request_id=request_id,
                 )
@@ -125,9 +130,6 @@ def governance_evaluate(
                 ] += 1
                 return result
 
-            enriched, quota_snapshot, signals = enrich_governance_request(
-                merged, headers=header_map
-            )
             telemetry = build_telemetry_stage(enriched, quota_snapshot, signals)
             result = evaluate_governance_request(enriched, telemetry=telemetry)
             result = persist_evaluation(
