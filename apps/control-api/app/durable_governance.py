@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.approval_binding import compute_request_digest
+from app.approval_binding import compute_request_digest, same_request_content
 from app.capability_service import resolve_execution_capability_digests
 from app.decision_store import DecisionStore, get_decision_store
 from app.governance_service import (
@@ -109,6 +109,7 @@ def approval_grants_allow(
     - approval status is ``approved`` and not expired
     - approval has not been consumed (one-time use)
     - current request digest matches the approved decision request digest
+    - prompt text and content digest match the approved request
     - current policy digest matches the approved decision policy digest
     - active capability digests match when both sides are pinned
 
@@ -130,6 +131,8 @@ def approval_grants_allow(
         decision.request
     )
     if not approved_digest or current_digest != approved_digest:
+        return False
+    if not same_request_content(decision.request, request):
         return False
 
     if (

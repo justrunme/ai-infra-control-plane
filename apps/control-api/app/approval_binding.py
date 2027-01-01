@@ -80,3 +80,20 @@ def compute_request_digest(
         ensure_ascii=True,
     )
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+# What the model is asked to do. Kept out of request_digest, which gateways
+# recompute to verify signed decisions, so either side can be upgraded first.
+_CONTENT_FIELDS: tuple[str, ...] = ("prompt_text", "content_digest")
+
+
+def same_request_content(
+    approved: GovernanceEvaluateRequest | Mapping[str, Any],
+    current: GovernanceEvaluateRequest | Mapping[str, Any],
+) -> bool:
+    """Return True when both requests carry the same prompt and content digest."""
+    left, right = _as_mapping(approved), _as_mapping(current)
+    return all(
+        str(left.get(key) or "") == str(right.get(key) or "")
+        for key in _CONTENT_FIELDS
+    )

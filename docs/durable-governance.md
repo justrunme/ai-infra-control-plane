@@ -36,7 +36,7 @@ evaluate → approval_required + approval_id
   → allow (approval status becomes consumed)
 ```
 
-An approved `approval_id` **does not** authorize a different model, environment, action, tenant, cost/token envelope, or policy digest. Replay after first successful use fails closed to the normal evaluate path.
+An approved `approval_id` **does not** authorize a different model, environment, action, tenant, cost/token envelope, prompt, or policy digest. The prompt is compared as `prompt_text` plus `content_digest` (SHA-256 of the full request body, sent by the gateway); both stay outside `request_digest`. Replay after first successful use fails closed to the normal evaluate path.
 
 ### Approver authentication
 

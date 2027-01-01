@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app import main as app_main
@@ -122,6 +123,27 @@ def test_matching_approval_is_one_time_use() -> None:
     assert status.status_code == 200
     assert status.json()["status"] == "consumed"
     assert status.json()["used_at"]
+
+
+@pytest.mark.parametrize(
+    "changed", [{"prompt_text": "Delete the Q3 report"}, {"content_digest": "b" * 64}]
+)
+def test_other_content_cannot_reuse_approval(changed: dict) -> None:
+    """Same model, cost and token count, but the model is asked something else."""
+    payload = _approval_required_payload(
+        prompt_text="Summary of the Q3 report", content_digest="a" * 64
+    )
+    approval_id = _approve(payload)
+    headers = {"x-ai-approval-id": approval_id}
+
+    other = client.post(
+        "/governance/evaluate", headers=headers, json={**payload, **changed}
+    )
+    assert other.json()["final_verdict"] == "approval_required"
+
+    # The refused attempt must not burn the approval of the original request.
+    original = client.post("/governance/evaluate", headers=headers, json=payload)
+    assert original.json()["final_verdict"] == "allow"
 
 
 def test_environment_mismatch_rejected() -> None:
