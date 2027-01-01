@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import pytest
 from fastapi.testclient import TestClient
 
 from app import main as app_main
@@ -124,6 +125,27 @@ def test_matching_approval_is_one_time_use() -> None:
     assert status.json()["used_at"]
 
 
+@pytest.mark.parametrize(
+    "changed", [{"prompt_text": "Delete the Q3 report"}, {"content_digest": "b" * 64}]
+)
+def test_other_content_cannot_reuse_approval(changed: dict) -> None:
+    """Same model, cost and token count, but the model is asked something else."""
+    payload = _approval_required_payload(
+        prompt_text="Summary of the Q3 report", content_digest="a" * 64
+    )
+    approval_id = _approve(payload)
+    headers = {"x-ai-approval-id": approval_id}
+
+    other = client.post(
+        "/governance/evaluate", headers=headers, json={**payload, **changed}
+    )
+    assert other.json()["final_verdict"] == "approval_required"
+
+    # The refused attempt must not burn the approval of the original request.
+    original = client.post("/governance/evaluate", headers=headers, json=payload)
+    assert original.json()["final_verdict"] == "allow"
+
+
 def test_environment_mismatch_rejected() -> None:
     payload = _approval_required_payload()
     approval_id = _approve(payload)
@@ -136,3 +158,37 @@ def test_environment_mismatch_rejected() -> None:
     )
     assert reused.status_code == 200
     assert "durable approval grants allow" not in reused.json().get("reasons", [])
+
+
+def test_approval_matches_when_server_derives_signals(monkeypatch) -> None:
+    """Production mode rewrites cost and write_permission before the decision is stored.
+
+    The retry carries the client's original body, so it must go through the same
+    enrichment before the digests are compared.
+    """
+    from app import governance_inputs
+    from app.quota_state_service import QuotaStateSnapshot
+
+    monkeypatch.setattr(
+        governance_inputs, "allow_client_governance_signals", lambda headers=None: False
+    )
+    monkeypatch.setattr(
+        governance_inputs,
+        "read_quota_state",
+        lambda team: QuotaStateSnapshot(team=team, source="redis"),
+    )
+    payload = _approval_required_payload(tool_access=False, write_permission=False)
+    approval_id = _approve(payload)
+    headers = {"x-ai-approval-id": approval_id}
+
+    other = client.post(
+        "/governance/evaluate", headers=headers, json={**payload, "model": "qwen2.5-7b"}
+    )
+    assert "durable approval grants allow" not in other.json()["reasons"]
+
+    retry = client.post("/governance/evaluate", headers=headers, json=payload)
+    assert retry.json()["final_verdict"] == "allow"
+    assert "durable approval grants allow" in retry.json()["reasons"]
+
+    replay = client.post("/governance/evaluate", headers=headers, json=payload)
+    assert replay.json()["final_verdict"] == "approval_required"

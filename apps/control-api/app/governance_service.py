@@ -46,6 +46,8 @@ class GovernanceEvaluateRequest(BaseModel):
     model_revision: str = ""
     model_artifact_digest: str = ""
     prompt_text: str = ""
+    # SHA-256 of the full model request body, computed by the gateway.
+    content_digest: str = ""
     agent: str = ""
     region: str = ""
 

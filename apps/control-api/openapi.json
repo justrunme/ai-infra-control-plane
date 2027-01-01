@@ -1468,6 +1468,11 @@
             "title": "Agent",
             "type": "string"
           },
+          "content_digest": {
+            "default": "",
+            "title": "Content Digest",
+            "type": "string"
+          },
           "cost_per_hour_usd": {
             "default": 0.18,
             "minimum": 0.0,
